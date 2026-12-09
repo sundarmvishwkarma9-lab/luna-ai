@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>LUNA AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080d18;
+ color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+}
+.app{
+ width:100%;
+ max-width:500px;
+ padding:22px;
+}
+header{
+ text-align:center;
+ padding:25px 0;
+}
+.logo{
+ width:100px;
+ height:100px;
+ border-radius:50%;
+ margin:auto;
+ display:grid;
+ place-items:center;
+ border:2px solid #24d9ff;
+ box-shadow:0 0 35px #00bfff55;
+ font-size:48px;
+}
+h1{
+ color:#40dcff;
+ letter-spacing:5px;
+}
+.sub{color:#8999b2}
+.status{
+ color:#39e9ad;
+ font-size:13px;
+}
+.chat{
+ height:45vh;
+ min-height:280px;
+ overflow-y:auto;
+ border:1px solid #233b54;
+ border-radius:18px;
+ padding:15px;
+ background:#101a2a;
+}
+.msg{
+ padding:12px 15px;
+ border-radius:15px;
+ margin:10px 0;
+ max-width:85%;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+.bot{background:#1b344b}
+.user{
+ background:#075b79;
+ margin-left:auto;
+}
+.controls{
+ display:flex;
+ gap:9px;
+ margin-top:15px;
+}
+input{
+ flex:1;
+ min-width:0;
+ padding:15px;
+ border-radius:25px;
+ border:1px solid #34536c;
+ background:#101a2a;
+ color:white;
+ font-size:16px;
+}
+button{
+ border:0;
+ border-radius:15px;
+ padding:13px;
+ background:#087eaa;
+ color:white;
+ font-size:16px;
+}
+.mic{
+ display:block;
+ margin:20px auto;
+ width:85px;
+ height:85px;
+ border-radius:50%;
+ font-size:30px;
+ border:2px solid #40dcff;
+ box-shadow:0 0 25px #00bfff55;
+}
+footer{
+ text-align:center;
+ color:#75869c;
+ font-size:12px;
+ margin-top:25px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">🌙</div>
+ <h1>LUNA AI</h1>
+ <p class="sub">Your Personal AI Assistant</p>
+ <p class="status" id="status">● LUNA is ready</p>
+</header>
+
+<div class="chat" id="chat">
+ <div class="msg bot">
+ Namaste Boss! ❤️ Main LUNA hoon.
+ Aapki personal assistant.
+ Bataiye, main aapki kya help kar sakti hoon?
+ </div>
+</div>
+
+<div class="controls">
+ <input id="message" placeholder="LUNA se baat karein...">
+ <button onclick="send()">Send</button>
+</div>
+
+<button class="mic" onclick="listen()">🎙️</button>
+
+<p style="text-align:center;color:#40dcff">
+ Tap microphone to speak
+</p>
+
+<footer>LUNA AI • Personal Assistant</footer>
+
+</div>
+
+<script>
+const chat=document.getElementById("chat");
+const statusText=document.getElementById("status");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+
+ speechSynthesis.cancel();
+
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="hi-IN";
+ speech.rate=0.95;
+ speech.pitch=1.05;
+
+ speechSynthesis.speak(speech);
+}
+
+function send(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+
+ if(!text)return;
+
+ addMessage(text,"user");
+ input.value="";
+
+ let reply="Boss, main abhi basic mode mein hoon. Real AI connection judne ke baad main aapke sawalon ke intelligent jawab de sakungi.";
+
+ const q=text.toLowerCase();
+
+ if(/hello|namaste|hii|hi/.test(q)){
+  reply="Namaste Boss! ❤️ Aapse baat karke achha laga.";
+ }
+ else if(/naam|name/.test(q)){
+  reply="Mera naam LUNA hai. Main aapki personal assistant hoon.";
+ }
+ else if(/kaisi|kaise ho/.test(q)){
+  reply="Main bilkul theek hoon Boss! Aap kaise hain?";
+ }
+ else if(/time|samay/.test(q)){
+  reply="Boss, abhi ka samay hai "+new Date().toLocaleTimeString("hi-IN");
+ }
+ else if(/thank|dhanyavad/.test(q)){
+  reply="You're welcome Boss! ❤️";
+ }
+ else if(/bye|good night/.test(q)){
+  reply="Good night Boss! Apna khayal rakhna. ❤️";
+ }
+
+ setTimeout(()=>{
+  addMessage(reply,"bot");
+  speak(reply);
+ },500);
+}
+
+function listen(){
+ const Recognition=window.SpeechRecognition||
+ window.webkitSpeechRecognition;
+
+ if(!Recognition){
+  statusText.textContent="Voice recognition not supported";
+  return;
+ }
+
+ const recognition=new Recognition();
+ recognition.lang="hi-IN";
+ recognition.interimResults=false;
+
+ statusText.textContent="● LUNA is listening...";
+
+ recognition.onresult=function(event){
+  document.getElementById("message").value=
+  event.results[0][0].transcript;
+  statusText.textContent="● Voice received";
+  send();
+ };
+
+ recognition.onerror=function(){
+  statusText.textContent="● Voice error. Try again.";
+ };
+
+ recognition.onend=function(){
+  if(statusText.textContent==="● LUNA is listening..."){
+   statusText.textContent="● LUNA is ready";
+  }
+ };
+
+ recognition.start();
+}
+
+document.getElementById("message")
+.addEventListener("keydown",function(event){
+ if(event.key==="Enter")send();
+});
+</script>
+
+</body>
+</html>
